@@ -104,6 +104,18 @@
   .ad ins[data-ad-status="unfilled"] { display: none !important; }
   .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 
+  /* In-feed ad: one cell of the story grid (Top stories only). */
+  .ad-infeed {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ad-infeed ins { display: block; max-width: 100%; }
+  .ad-infeed ins iframe, .ad-infeed iframe, .ad-infeed [id^="aswift_"] { max-width: 100% !important; }
+  .ad-infeed [id^="aswift_"]:not(iframe) { width: 100% !important; }
+
   @media (max-width: 860px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; gap: 14px; }
