@@ -2,7 +2,7 @@
 
 A news feed web app. It shows live headlines from the NewsData.io API, with category, country and language filters.
 
-Live site: https://news-app-beige-six-22.vercel.app
+Live site: https://news-brown-delta.vercel.app
 
 ## Run locally
 
@@ -28,7 +28,7 @@ The app opens on `http://localhost:3000` (the `PORT` value in `.env`).
 
 ## Layout
 
-- `server.js` - local Express server.
-- `lib/news.js` - shared API logic and cache.
-- `api/` - Vercel functions: `news`, `health`, `config`.
-- `public/` - page, `robots.txt` and `sitemap.xml`.
+- `server.js` — local Express server.
+- `lib/news.js` — shared API logic and cache.
+- `api/` — Vercel functions: `news`, `health`, `config`.
+- `public/` — page, `robots.txt` and `sitemap.xml`.
