@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://news-app-beige-six-22.vercel.app/sitemap.xml
+Sitemap: https://news-brown-delta.vercel.app/sitemap.xml
