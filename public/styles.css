@@ -56,7 +56,7 @@
   }
 
   /* Main */
-  main { padding: 28px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; }
+  main { padding: 28px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; min-width: 0; }
   .topbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   h1 { font: 700 clamp(28px, 4vw, 44px)/1.05 var(--head); letter-spacing: -0.02em; margin: 0; }
   .searchform { display: flex; gap: 8px; flex: 1 1 280px; max-width: 420px; }
@@ -94,12 +94,18 @@
   .more { display: flex; justify-content: center; margin-top: 28px; }
 
   /* Ad slots: hidden until the ad script fills them. */
-  .ad { margin: 0 0 28px; min-height: 0; }
+  .ad { margin: 0 0 28px; min-height: 0; overflow: hidden; }
   .ad:empty { display: none; }
-  .ad ins { display: block; }
+  .ad ins { display: block; max-width: 100%; }
+  /* AdSense gives a fixed-size iframe; keep it inside the column on small screens. */
+  .ad ins iframe, .ad iframe, .ad [id^="aswift_"] { max-width: 100% !important; }
+  .ad [id^="aswift_"]:not(iframe) { width: 100% !important; }
+  /* No ad was returned: take the empty box away so it leaves no blank gap. */
+  .ad ins[data-ad-status="unfilled"] { display: none !important; }
+  .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 
   @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
     aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; gap: 14px; }
     nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
     nav button { white-space: nowrap; }
