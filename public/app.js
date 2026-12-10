@@ -194,16 +194,10 @@ buildNav(); setSiteJsonLd(); setHeading(); load(true);
     window.gtag('config', cfg.googleAdsId);
   }
 
+  // The AdSense loader and the ad boxes live in index.html. Here we only fill
+  // in a client ID when the page did not have one.
   if (!cfg.adsenseClient) return;
-  document.querySelectorAll('.adsbygoogle').forEach((ins) => ins.setAttribute('data-ad-client', cfg.adsenseClient));
-  const s = document.createElement('script');
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.adsenseClient);
-  s.addEventListener('load', () => {
-    document.querySelectorAll('.ad').forEach(() => {
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-    });
+  document.querySelectorAll('.adsbygoogle').forEach((ins) => {
+    if (!ins.getAttribute('data-ad-client')) ins.setAttribute('data-ad-client', cfg.adsenseClient);
   });
-  document.head.appendChild(s);
 })();
