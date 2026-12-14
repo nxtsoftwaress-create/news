@@ -1,0 +1,32 @@
+name: Sync lockfile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-lockfile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create package-lock.json
+        run: npm install --package-lock-only --no-audit --no-fund
+
+      - name: Commit lockfile and remove this workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git rm .github/workflows/sync-lockfile.yml
+          git commit -m "Add package-lock.json"
+          git push
