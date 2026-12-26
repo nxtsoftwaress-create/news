@@ -6,12 +6,6 @@ const state = { category: 'top', q: '', nextPage: null, loading: false, first: t
 const $ = (id) => document.getElementById(id);
 const SITE = location.origin;
 
-// In-feed ad (Top stories only). Fill these two values from the code AdSense
-// gives you, then the in-feed unit appears after the 3rd story card.
-// Empty values = no in-feed box is shown.
-const INFEED_SLOT = '';
-const INFEED_LAYOUT_KEY = '';
-const INFEED_CLIENT = 'ca-pub-4371881667479894';
 
 function pageUrl() {
   const u = new URL('/', SITE);
@@ -104,23 +98,6 @@ function leadHtml(a) {
   </article>`;
 }
 
-function inFeedHtml() {
-  if (!INFEED_SLOT || !INFEED_LAYOUT_KEY) return '';
-  return `<div class="ad ad-infeed" id="ad-infeed">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-format="fluid"
-         data-ad-layout-key="${INFEED_LAYOUT_KEY}"
-         data-ad-client="${INFEED_CLIENT}"
-         data-ad-slot="${INFEED_SLOT}"></ins>
-  </div>`;
-}
-
-function pushInFeed() {
-  const ins = document.querySelector('#ad-infeed ins.adsbygoogle');
-  if (!ins || ins.dataset.adStatus) return;
-  (window.adsbygoogle = window.adsbygoogle || []).push({});
-}
 
 function cardHtml(a) {
   const thumb = a.image ? `<div class="thumb" style="background-image:url('${esc(a.image)}')"></div>` : '';
@@ -162,15 +139,10 @@ async function load(reset) {
       setStatus('');
       let list = articles;
       let html = '';
-      const isTopFeed = state.first && state.category === 'top' && !state.q;
       if (state.first) { html += leadHtml(list[0]); list = list.slice(1); html += '<div class="grid" id="grid">'; }
       const cards = list.map(cardHtml);
-      // Top stories only: put the in-feed ad after the 3rd story card.
-      if (isTopFeed && INFEED_SLOT && INFEED_LAYOUT_KEY && cards.length > 3) {
-        cards.splice(3, 0, inFeedHtml());
-      }
       html += cards.join('');
-      if (state.first) { html += '</div>'; $('feed').innerHTML = html; pushInFeed(); }
+      if (state.first) { html += '</div>'; $('feed').innerHTML = html; }
       else $('grid').insertAdjacentHTML('beforeend', html);
       state.first = false;
     }
@@ -209,7 +181,8 @@ $('more').addEventListener('click', () => load(false));
 
 buildNav(); setSiteJsonLd(); setHeading(); load(true);
 
-// Ads load only when the server has an AdSense or Google Ads ID.
+// Analytics loads only when the server has a Google Ads ID. Ad units live
+// only on original article pages, never on this headline feed.
 (async function initAds() {
   let cfg = {};
   try { cfg = await (await fetch('/api/config')).json(); } catch { return; }
@@ -225,10 +198,4 @@ buildNav(); setSiteJsonLd(); setHeading(); load(true);
     window.gtag('config', cfg.googleAdsId);
   }
 
-  // The AdSense loader and the ad boxes live in index.html. Here we only fill
-  // in a client ID when the page did not have one.
-  if (!cfg.adsenseClient) return;
-  document.querySelectorAll('.adsbygoogle').forEach((ins) => {
-    if (!ins.getAttribute('data-ad-client')) ins.setAttribute('data-ad-client', cfg.adsenseClient);
-  });
 })();
